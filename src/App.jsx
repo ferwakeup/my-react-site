@@ -17,7 +17,43 @@ import {
   Menu,
   X
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useInView } from 'framer-motion';
+
+// --- ANIMATION VARIANTS ---
+const fadeInUp = {
+  hidden: { opacity: 0, y: 30 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }
+  }
+};
+
+const staggerContainer = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { staggerChildren: 0.1, delayChildren: 0.1 }
+  }
+};
+
+const staggerItem = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }
+  }
+};
+
+const heroText = {
+  hidden: { opacity: 0, y: 20 },
+  visible: (i) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.6, delay: i * 0.15, ease: [0.25, 0.1, 0.25, 1] }
+  })
+};
 
 /**
  * FERNANDO MARTÍN - MASTER BUILDER (PRODUCTION V5.0 - MOBILE RESPONSIVE)
@@ -372,24 +408,66 @@ const App = () => {
               </div>
               <div className="relative z-10 max-w-7xl mx-auto w-full">
                 <div className="max-w-5xl">
-                  <div className="inline-flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 rounded-full border border-zinc-800 bg-zinc-900/50 text-zinc-300 text-[10px] sm:text-xs md:text-[9px] uppercase tracking-widest mb-6 sm:mb-10">
+                  <motion.div
+                    custom={0}
+                    variants={heroText}
+                    initial="hidden"
+                    animate="visible"
+                    className="inline-flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 rounded-full border border-zinc-800 bg-zinc-900/50 text-zinc-300 text-[10px] sm:text-xs md:text-[9px] uppercase tracking-widest mb-6 sm:mb-10"
+                  >
                     <span className="relative flex h-2 w-2"><span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span><span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span></span>
                     Entrepreneur in Residence
-                  </div>
-                  <h1 className="text-4xl sm:text-5xl md:text-7xl lg:text-[9rem] font-light text-white leading-[1.15] sm:leading-[1.1] md:leading-[0.9] tracking-tighter mb-8 sm:mb-12 drop-shadow-2xl">Building <br /><span className="text-zinc-600 italic">new ventures.</span></h1>
+                  </motion.div>
+                  <motion.h1
+                    custom={1}
+                    variants={heroText}
+                    initial="hidden"
+                    animate="visible"
+                    className="text-4xl sm:text-5xl md:text-7xl lg:text-[9rem] font-light text-white leading-[1.15] sm:leading-[1.1] md:leading-[0.9] tracking-tighter mb-8 sm:mb-12 drop-shadow-2xl"
+                  >
+                    Building <br /><span className="text-zinc-600 italic">new ventures.</span>
+                  </motion.h1>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-end">
                     <div className="max-w-xl">
-                      <p className="text-base sm:text-lg md:text-xl text-zinc-400 font-light leading-relaxed mb-4 sm:mb-6">Scaling technology with the discipline of Big Tech and the hunger of a founder. Bridging corporate infrastructure with startup survival.</p>
-                      <p className="text-sm sm:text-base md:text-lg text-zinc-500 font-light leading-relaxed mb-8 sm:mb-12">I have built ventures from the ground up, owned their commercial outcomes, and operated the AI systems that make them run.</p>
-                      <div className="flex flex-col sm:flex-row gap-6 sm:gap-8 items-start sm:items-center">
-                        <a href="#contact" className="bg-white text-black px-8 sm:px-10 py-4 sm:py-5 rounded-full text-sm sm:text-base font-bold hover:bg-zinc-200 transition-all flex items-center justify-center gap-2 group shadow-xl shadow-black/20">Start a Venture <ArrowUpRight size={18} /></a>
+                      <motion.p
+                        custom={2}
+                        variants={heroText}
+                        initial="hidden"
+                        animate="visible"
+                        className="text-base sm:text-lg md:text-xl text-zinc-400 font-light leading-relaxed mb-4 sm:mb-6"
+                      >
+                        I frame the problems and direct the agents that solve them. Bridging corporate discipline with founder execution.
+                      </motion.p>
+                      <motion.p
+                        custom={3}
+                        variants={heroText}
+                        initial="hidden"
+                        animate="visible"
+                        className="text-sm sm:text-base md:text-lg text-zinc-500 font-light leading-relaxed mb-8 sm:mb-12"
+                      >
+                        I have built ventures from the ground up, owned their commercial outcomes, and run the agent systems that execute the work between framing and delivery.
+                      </motion.p>
+                      <motion.div
+                        custom={4}
+                        variants={heroText}
+                        initial="hidden"
+                        animate="visible"
+                        className="flex flex-col sm:flex-row gap-6 sm:gap-8 items-start sm:items-center"
+                      >
+                        <a href="#contact" className="bg-white text-black px-8 sm:px-10 py-4 sm:py-5 rounded-full text-sm sm:text-base font-bold hover:bg-zinc-200 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2 group shadow-xl shadow-black/20">Start a Venture <ArrowUpRight size={18} /></a>
                         <div className="flex gap-4 sm:gap-8 px-2 sm:px-4 py-2">
                           <a href="https://linkedin.com/in/fernandomartinm/" target="_blank" rel="noreferrer" className="text-zinc-500 hover:text-white transition-colors p-2"><Linkedin size={24} /></a>
                           <a href="https://x.com/ferwakeup" target="_blank" rel="noreferrer" className="text-zinc-500 hover:text-white transition-colors p-2"><XLogo size={24} /></a>
                         </div>
-                      </div>
+                      </motion.div>
                     </div>
-                    <div className="flex flex-col items-start md:items-end mt-8 md:mt-0">
+                    <motion.div
+                      custom={5}
+                      variants={heroText}
+                      initial="hidden"
+                      animate="visible"
+                      className="flex flex-col items-start md:items-end mt-8 md:mt-0"
+                    >
                        <div className="text-[10px] sm:text-xs md:text-[10px] font-mono uppercase tracking-widest text-zinc-500 mb-4 sm:mb-8">Corporate Heritage</div>
                        <div className="flex -space-x-2 sm:-space-x-4 grayscale brightness-125 opacity-60 hover:opacity-100 transition-all duration-700">
                           <div title="Intel" className="h-16 w-16 sm:h-20 sm:w-20 md:h-24 md:w-24 rounded-full border-2 sm:border-4 border-black bg-zinc-950 flex items-center justify-center p-3 sm:p-4 text-white overflow-hidden shadow-2xl">
@@ -402,80 +480,166 @@ const App = () => {
                             <NokiaLogo />
                           </div>
                        </div>
-                    </div>
+                    </motion.div>
                   </div>
                 </div>
               </div>
             </section>
 
-            <section id="about" className="py-16 sm:py-20 md:py-24 px-5 sm:px-6 md:px-12 max-w-7xl mx-auto border-t border-zinc-900">
+            <motion.section
+              id="about"
+              className="py-16 sm:py-20 md:py-24 px-5 sm:px-6 md:px-12 max-w-7xl mx-auto border-t border-zinc-900"
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: "-100px" }}
+              variants={fadeInUp}
+            >
               <div className="mb-8 sm:mb-12"><div className="flex items-center gap-4 sm:gap-6 mb-2"><span className="text-xs font-mono text-zinc-500">01</span><div className="h-px w-8 sm:w-12 bg-zinc-800"></div></div><h2 className="text-2xl sm:text-3xl md:text-4xl font-light text-white tracking-tight">The Bridge Between Two Worlds</h2></div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-12">
-                <div className="space-y-3 sm:space-y-4">
+              <div className="mb-10 md:mb-14 max-w-3xl">
+                <p className="text-base sm:text-lg text-zinc-400 font-light leading-relaxed">As models absorb the tooling and orchestration layer through 2027, value concentrates in the parts that do not dissolve: problem-framing, judgment, and accountability. I operate at that intersection—knowing how to solve the problem and being able to direct agents to execute it—and I run the agent systems that cover the rest.</p>
+              </div>
+              <motion.div
+                className="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-12"
+                variants={staggerContainer}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, margin: "-50px" }}
+              >
+                <motion.div className="space-y-3 sm:space-y-4" variants={staggerItem}>
                   <div className="p-3 sm:p-4 bg-zinc-900/50 rounded-xl w-fit"><Cpu className="text-white" size={24} /></div>
                   <h4 className="text-lg sm:text-xl font-medium text-white">Big Tech Discipline</h4>
                   <p className="text-sm sm:text-[15px] text-zinc-500 font-light leading-relaxed">Having navigated Intel, Motorola, and Nokia, I understand high-weight governance and global R&D cadences. Delivered modem technology to Apple iPhones.</p>
-                </div>
-                <div className="space-y-3 sm:space-y-4">
+                </motion.div>
+                <motion.div className="space-y-3 sm:space-y-4" variants={staggerItem}>
                   <div className="p-3 sm:p-4 bg-zinc-900/50 rounded-xl w-fit"><Zap className="text-white" size={24} /></div>
                   <h4 className="text-lg sm:text-xl font-medium text-white">Founder Grit</h4>
                   <p className="text-sm sm:text-[15px] text-zinc-500 font-light leading-relaxed">0-to-1 venture building from seed to an IBEX35 investment. Full P&L ownership, business model design, and operational execution. Facilitated hundreds of thousands of shared mobility trips in 10+ countries.</p>
-                </div>
-                <div className="space-y-3 sm:space-y-4">
+                </motion.div>
+                <motion.div className="space-y-3 sm:space-y-4" variants={staggerItem}>
                   <div className="p-3 sm:p-4 bg-zinc-900/50 rounded-xl w-fit"><Shield className="text-white" size={24} /></div>
                   <h4 className="text-lg sm:text-xl font-medium text-white">Strategic Autonomy</h4>
                   <p className="text-sm sm:text-[15px] text-zinc-500 font-light leading-relaxed">Establishing corporate ventures with independence in strategy while leveraging parent-company assets.</p>
-                </div>
-              </div>
-            </section>
+                </motion.div>
+              </motion.div>
+            </motion.section>
+
+            {/* --- HOW I OPERATE --- */}
+            <motion.section
+              id="operations"
+              className="py-16 sm:py-20 md:py-24 px-5 sm:px-6 md:px-12 max-w-7xl mx-auto border-t border-zinc-900"
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: "-100px" }}
+              variants={fadeInUp}
+            >
+              <div className="mb-8 sm:mb-12"><div className="flex items-center gap-4 sm:gap-6 mb-2"><span className="text-xs font-mono text-zinc-500">02</span><div className="h-px w-8 sm:w-12 bg-zinc-800"></div></div><h2 className="text-2xl sm:text-3xl md:text-4xl font-light text-white tracking-tight">How I Operate</h2></div>
+              <motion.div
+                className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16"
+                variants={staggerContainer}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, margin: "-50px" }}
+              >
+                <motion.div className="space-y-6" variants={staggerItem}>
+                  <p className="text-base sm:text-lg text-zinc-300 font-light leading-relaxed">I design and run swarms of agents as working systems, not experiments. I can stand one up for almost any problem. The tools will keep changing; the method is what transfers.</p>
+                  <p className="text-base sm:text-lg text-zinc-400 font-light leading-relaxed">I architect the system: a supervisor agent orchestrating specialists. I write each agent's brief, wire in its tools and data sources, set the permissions and guardrails that make it trustworthy, define verification steps, and operate the whole thing on a cadence. The same management discipline I apply to human teams—decompose the goal, specify the brief, verify the output—applied to systems that run continuously.</p>
+                </motion.div>
+                <motion.div className="space-y-6" variants={staggerItem}>
+                  <div className="p-6 md:p-8 bg-zinc-900/40 border border-zinc-800 rounded-2xl space-y-4">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-zinc-800 rounded-lg"><Cog className="text-zinc-400" size={18} /></div>
+                      <span className="text-sm font-mono text-zinc-500 uppercase tracking-widest">Running today</span>
+                    </div>
+                    <p className="text-sm sm:text-[15px] text-zinc-400 font-light leading-relaxed">A production system I operate daily: a supervisor agent orchestrating specialists, with scheduled standups and continuous task execution. Voice-controlled, always on.</p>
+                    <p className="text-sm sm:text-[15px] text-zinc-500 font-light leading-relaxed">The same capability applied at venture scale: see <a href="#ventures" className="text-zinc-300 underline underline-offset-4 decoration-zinc-700 hover:decoration-zinc-400 transition-colors">Creative Dock</a> below.</p>
+                  </div>
+                  <p className="text-sm text-zinc-500 font-light leading-relaxed">I write up the method in <a href="https://theinvariance.com" target="_blank" rel="noreferrer" className="text-zinc-300 underline underline-offset-4 decoration-zinc-700 hover:decoration-zinc-400 transition-colors">The Invariance</a>.</p>
+                </motion.div>
+              </motion.div>
+            </motion.section>
 
             {/* --- TRACK RECORD --- */}
             <InsightsCarousel />
 
-            <section id="ventures" className="py-16 sm:py-20 md:py-24 px-5 sm:px-6 md:px-12 max-w-7xl mx-auto border-t border-zinc-900">
-              <div className="mb-8 sm:mb-12"><div className="flex items-center gap-4 mb-2"><span className="text-xs font-mono text-zinc-500">02</span><div className="h-px w-8 sm:w-12 bg-zinc-800"></div></div><h2 className="text-2xl sm:text-3xl md:text-4xl font-light text-white tracking-tight">Active Leadership</h2></div>
-              <div className="grid grid-cols-1 gap-6 md:gap-8">
-                <a href="https://www.nexmo-datahub.eu/" target="_blank" rel="noreferrer" className="p-6 md:p-10 rounded-2xl md:rounded-3xl border border-zinc-800 bg-zinc-900/40 hover:border-zinc-500 transition-all flex flex-col items-start group">
+            <motion.section
+              id="ventures"
+              className="py-16 sm:py-20 md:py-24 px-5 sm:px-6 md:px-12 max-w-7xl mx-auto border-t border-zinc-900"
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: "-100px" }}
+              variants={fadeInUp}
+            >
+              <div className="mb-8 sm:mb-12"><div className="flex items-center gap-4 mb-2"><span className="text-xs font-mono text-zinc-500">03</span><div className="h-px w-8 sm:w-12 bg-zinc-800"></div></div><h2 className="text-2xl sm:text-3xl md:text-4xl font-light text-white tracking-tight">Active Leadership</h2></div>
+              <motion.div
+                className="grid grid-cols-1 gap-6 md:gap-8"
+                variants={staggerContainer}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, margin: "-50px" }}
+              >
+                <motion.a
+                  href="https://creativedock.com/"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="p-6 md:p-10 rounded-2xl md:rounded-3xl border border-zinc-800 bg-zinc-900/40 hover:border-zinc-500 transition-colors flex flex-col items-start group"
+                  variants={staggerItem}
+                  whileHover={{ y: -4, boxShadow: "0 20px 40px -20px rgba(0,0,0,0.5)" }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between w-full gap-4 mb-6">
+                    <img src="/logo-creativedock.png" alt="Creative Dock" className="h-10 md:h-12 w-auto object-contain" />
+                    <div className="flex flex-col sm:items-end gap-1">
+                      <span className="text-[10px] md:text-xs font-mono text-zinc-500 uppercase tracking-widest">Creative Dock</span>
+                      <span className="text-[10px] md:text-xs font-mono text-zinc-600 uppercase tracking-widest">2024 – Present</span>
+                    </div>
+                  </div>
+                  <div className="space-y-4 mb-6 md:mb-8">
+                    <p className="text-base md:text-[15px] text-zinc-400 font-light leading-relaxed">I decide which business problems are real and investible, and use agents to compress the path from problem to fundable venture.</p>
+                    <p className="text-base md:text-[15px] text-zinc-400 font-light leading-relaxed">This is the same orchestration I run personally, applied at venture scale. I frame the opportunity and own the investment decision; agent systems handle research, market analysis, and documentation on a cadence I set and verify.</p>
+                    <p className="text-base md:text-[15px] text-zinc-400 font-light leading-relaxed">The result: faster iteration from opportunity identification to structured venture concept, with human judgment at the decision points that matter.</p>
+                  </div>
+                  <div className="mt-auto text-white flex items-center gap-3 uppercase font-mono text-xs tracking-widest py-2">Entrepreneur in Residence <ArrowUpRight size={18} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" /></div>
+                </motion.a>
+                <motion.a
+                  href="https://www.nexmo-datahub.eu/"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="p-6 md:p-10 rounded-2xl md:rounded-3xl border border-zinc-800 bg-zinc-900/40 hover:border-zinc-500 transition-colors flex flex-col items-start group"
+                  variants={staggerItem}
+                  whileHover={{ y: -4, boxShadow: "0 20px 40px -20px rgba(0,0,0,0.5)" }}
+                  transition={{ duration: 0.2 }}
+                >
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between w-full gap-4 mb-6">
                     <img src="/logo-nexmo.png" alt="Nexmo DataHub" className="h-10 md:h-12 w-auto object-contain" />
                     <div className="flex flex-col sm:items-end gap-1">
                       <span className="text-[10px] md:text-xs font-mono text-zinc-500 uppercase tracking-widest">Universidad Carlos III de Madrid · NextGenerationEU</span>
-                      <span className="text-[10px] md:text-xs font-mono text-zinc-600 uppercase tracking-widest">2024 – Present</span>
+                      <span className="text-[10px] md:text-xs font-mono text-zinc-600 uppercase tracking-widest">2024 · Transitioning</span>
                     </div>
                   </div>
                   <div className="space-y-4 mb-6 md:mb-8">
-                    <p className="text-base md:text-[15px] text-zinc-400 font-light leading-relaxed">NEXMO is a sovereign mobility data space funded under the NextGenerationEU programme at UC3M. As Managing Director, I lead governance design, partner activation, and use case development across public and private organisations.</p>
-                    <p className="text-base md:text-[15px] text-zinc-400 font-light leading-relaxed">Current work includes the design and development of the <span className="text-zinc-300">Data Space Evaluation Toolkit</span> — a pioneering set of tools for any organisation considering participation in a data space, anywhere in the world. The Toolkit guides potential data providers and consumers from problem identification through to value quantification, grounding every decision in two principles: <span className="text-zinc-300">trust</span> and <span className="text-zinc-300">value</span>.</p>
-                    <p className="text-base md:text-[15px] text-zinc-400 font-light leading-relaxed">The Toolkit covers the full arc: from surfacing a problem or opportunity, to designing the data exchange use case, to evaluating the value generated through collaboration between public and private entities. It is the first structured evaluation framework of its kind in the European data space ecosystem.</p>
+                    <p className="text-base md:text-[15px] text-zinc-400 font-light leading-relaxed">NEXMO is a sovereign mobility data space funded under the NextGenerationEU programme at UC3M. As Managing Director, I led governance design, partner activation, and use case development across public and private organisations.</p>
+                    <p className="text-base md:text-[15px] text-zinc-400 font-light leading-relaxed">Key deliverable: the <span className="text-zinc-300">Data Space Evaluation Toolkit</span>—a framework guiding organisations from problem identification through to value quantification when considering data space participation. The first structured evaluation framework of its kind in the European data space ecosystem.</p>
                   </div>
                   <div className="mt-auto text-white flex items-center gap-3 uppercase font-mono text-xs tracking-widest py-2">Managing Director <ArrowUpRight size={18} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" /></div>
-                </a>
-                <a href="https://moven.pro/" target="_blank" rel="noreferrer" className="p-6 md:p-10 rounded-2xl md:rounded-3xl border border-zinc-800 bg-zinc-900/40 hover:border-zinc-500 transition-all flex flex-col items-start group">
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between w-full gap-4 mb-6">
-                    <img src="/logo-moven.png" alt="Moven Pro" className="h-10 md:h-12 w-auto object-contain" />
-                    <div className="flex flex-col sm:items-end gap-1">
-                      <span className="text-[10px] md:text-xs font-mono text-zinc-500 uppercase tracking-widest">MOVEN</span>
-                      <span className="text-[10px] md:text-xs font-mono text-zinc-600 uppercase tracking-widest">2024 – Present</span>
-                    </div>
-                  </div>
-                  <div className="space-y-4 mb-6 md:mb-8">
-                    <p className="text-base md:text-[15px] text-zinc-400 font-light leading-relaxed">At MOVEN I operate as a 0-to-1 Venture Builder, turning mobility data opportunities into investable ventures.</p>
-                    <p className="text-base md:text-[15px] text-zinc-400 font-light leading-relaxed">Current projects include:</p>
-                    <ul className="text-base md:text-[15px] text-zinc-400 font-light leading-relaxed list-none space-y-3 pl-0">
-                      <li className="flex items-start gap-3"><span className="text-zinc-600 mt-1.5">—</span><span><span className="text-zinc-300">Venture Scorer</span> — a structured evaluation tool to assess and score business ideas across multiple dimensions, enabling faster and more rigorous opportunity selection.</span></li>
-                      <li className="flex items-start gap-3"><span className="text-zinc-600 mt-1.5">—</span><span><span className="text-zinc-300">EU Mobility Opportunity Scanner</span> — a RAG-powered system that ingests European mobility research papers and surfaces venture signals grounded in sources, not guesswork. Designed to identify white spaces in the EU mobility data landscape before they become obvious.</span></li>
-                    </ul>
-                    <p className="text-base md:text-[15px] text-zinc-400 font-light leading-relaxed">This work sits at the intersection of AI agent operations, venture building, and the European mobility data ecosystem.</p>
-                  </div>
-                  <div className="mt-auto text-white flex items-center gap-3 uppercase font-mono text-xs tracking-widest py-2">Venture Builder / EiR <ArrowUpRight size={18} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" /></div>
-                </a>
-              </div>
-            </section>
+                </motion.a>
+              </motion.div>
+            </motion.section>
 
             {/* WRITING SECTION */}
-            <section id="writing" className="py-16 sm:py-20 md:py-24 px-5 sm:px-6 md:px-12 max-w-7xl mx-auto border-t border-zinc-900">
-              <div className="mb-8 sm:mb-12"><div className="flex items-center gap-4 mb-2"><span className="text-xs font-mono text-zinc-500">03</span><div className="h-px w-8 sm:w-12 bg-zinc-800"></div></div><h2 className="text-2xl sm:text-3xl md:text-4xl font-light text-white tracking-tight">Writing</h2></div>
-              <div className="p-6 md:p-10 rounded-2xl md:rounded-3xl border border-zinc-800 bg-zinc-900/40">
+            <motion.section
+              id="writing"
+              className="py-16 sm:py-20 md:py-24 px-5 sm:px-6 md:px-12 max-w-7xl mx-auto border-t border-zinc-900"
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: "-100px" }}
+              variants={fadeInUp}
+            >
+              <div className="mb-8 sm:mb-12"><div className="flex items-center gap-4 mb-2"><span className="text-xs font-mono text-zinc-500">04</span><div className="h-px w-8 sm:w-12 bg-zinc-800"></div></div><h2 className="text-2xl sm:text-3xl md:text-4xl font-light text-white tracking-tight">Writing</h2></div>
+              <motion.div
+                className="p-6 md:p-10 rounded-2xl md:rounded-3xl border border-zinc-800 bg-zinc-900/40"
+                whileHover={{ y: -4, boxShadow: "0 20px 40px -20px rgba(0,0,0,0.5)" }}
+                transition={{ duration: 0.2 }}
+              >
                 <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-8">
                   <div className="flex-1 space-y-6">
                     <div>
@@ -496,20 +660,33 @@ const App = () => {
                   </div>
                   <div className="flex flex-col items-start md:items-end gap-4">
                     <p className="text-[10px] md:text-xs font-mono text-zinc-600 uppercase tracking-widest">Published weekly</p>
-                    <a href="https://theinvariance.com" target="_blank" rel="noreferrer" className="bg-white text-black px-6 sm:px-8 py-3 sm:py-4 rounded-full text-sm sm:text-base font-bold hover:bg-zinc-200 transition-all flex items-center justify-center gap-2 group shadow-xl shadow-black/20">Read The Invariance <ArrowUpRight size={18} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" /></a>
+                    <a href="https://theinvariance.com" target="_blank" rel="noreferrer" className="bg-white text-black px-6 sm:px-8 py-3 sm:py-4 rounded-full text-sm sm:text-base font-bold hover:bg-zinc-200 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2 group shadow-xl shadow-black/20">Read The Invariance <ArrowUpRight size={18} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" /></a>
                   </div>
                 </div>
-              </div>
-            </section>
+              </motion.div>
+            </motion.section>
 
-            <section id="contact" className="py-16 md:py-20 px-4 md:px-12 max-w-7xl mx-auto mb-20 border-t border-zinc-900">
+            <motion.section
+              id="contact"
+              className="py-16 md:py-20 px-4 md:px-12 max-w-7xl mx-auto mb-20 border-t border-zinc-900"
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: "-100px" }}
+              variants={fadeInUp}
+            >
               <div className="bg-zinc-900/30 rounded-2xl md:rounded-[3rem] p-6 md:p-20 border border-zinc-900 shadow-2xl">
                 <div className="max-w-4xl mx-auto text-center mb-10 md:mb-16">
                   <h2 className="text-3xl md:text-6xl font-light text-white mb-4 tracking-tight leading-tight">Let's create synergy.</h2>
                   <p className="text-base md:text-lg text-zinc-500 font-light">Available for Managing Director roles and Fractional leadership in high-impact ventures.</p>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16">
-                  <div className="space-y-8 md:space-y-12">
+                <motion.div
+                  className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16"
+                  variants={staggerContainer}
+                  initial="hidden"
+                  whileInView="visible"
+                  viewport={{ once: true, margin: "-50px" }}
+                >
+                  <motion.div className="space-y-8 md:space-y-12" variants={staggerItem}>
                     <div className="space-y-6">
                       <button onClick={() => window.open('https://calendar.app.google/WNN7737oFBWm8ViN9', '_blank')} className="w-full flex items-center gap-4 text-lg md:text-xl text-white hover:text-zinc-400 transition-colors py-3 px-4 rounded-xl bg-zinc-900/50 md:bg-transparent md:p-0">
                         <div className="p-3 bg-zinc-900 rounded-full flex-shrink-0"><Calendar className="text-zinc-500" size={24} /></div>
@@ -519,20 +696,20 @@ const App = () => {
                     <div className="p-6 md:p-8 bg-zinc-950/50 border border-zinc-800 rounded-2xl md:rounded-3xl shadow-inner">
                       <p className="text-base md:text-lg text-zinc-400 italic font-light leading-relaxed">"Build an operating system that survives the corporate immune system."</p>
                     </div>
-                  </div>
-                  <form onSubmit={handleFormSubmit} className="space-y-4">
+                  </motion.div>
+                  <motion.form onSubmit={handleFormSubmit} className="space-y-4" variants={staggerItem}>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <input required placeholder="Name" className="w-full bg-zinc-950 border border-zinc-900 p-4 rounded-xl outline-none text-white text-base focus:border-zinc-700 transition-colors" />
                       <input required type="email" placeholder="Email" className="w-full bg-zinc-950 border border-zinc-900 p-4 rounded-xl outline-none text-white text-base focus:border-zinc-700 transition-colors" />
                     </div>
                     <textarea required placeholder="What venture are we building?" rows="4" className="w-full bg-zinc-950 border border-zinc-900 p-4 rounded-xl outline-none text-white text-base resize-none focus:border-zinc-700 transition-colors"></textarea>
-                    <button type="submit" className="w-full bg-white text-black py-4 rounded-xl font-bold flex items-center justify-center gap-3 shadow-xl hover:bg-zinc-200 transition-all text-base">
+                    <button type="submit" className="w-full bg-white text-black py-4 rounded-xl font-bold flex items-center justify-center gap-3 shadow-xl hover:bg-zinc-200 hover:scale-[1.01] active:scale-[0.99] transition-all text-base">
                       {formStatus || 'Send Inquiry'} <Send size={20} />
                     </button>
-                  </form>
-                </div>
+                  </motion.form>
+                </motion.div>
               </div>
-            </section>
+            </motion.section>
           </>
         );
     }
@@ -561,6 +738,7 @@ const App = () => {
             </button>
             <div className="hidden md:flex gap-10 text-[10px] font-mono uppercase tracking-[0.3em] text-zinc-500 pointer-events-auto">
               <a href="#about" onClick={(e) => { if(view !== 'home') { e.preventDefault(); setView('home'); } }} className="hover:text-white transition-colors py-2">Philosophy</a>
+              <a href="#operations" onClick={(e) => { if(view !== 'home') { e.preventDefault(); setView('home'); } }} className="hover:text-white transition-colors py-2">Operations</a>
               <a href="#insights" onClick={(e) => { if(view !== 'home') { e.preventDefault(); setView('home'); } }} className="hover:text-white transition-colors py-2">Insights</a>
               <a href="#ventures" onClick={(e) => { if(view !== 'home') { e.preventDefault(); setView('home'); } }} className="hover:text-white transition-colors py-2">Ventures</a>
               <a href="#writing" onClick={(e) => { if(view !== 'home') { e.preventDefault(); setView('home'); } }} className="hover:text-white transition-colors py-2">Writing</a>
@@ -613,6 +791,7 @@ const App = () => {
                   <nav className="flex-1 flex flex-col justify-center gap-8">
                     {[
                       { href: '#about', label: 'Philosophy' },
+                      { href: '#operations', label: 'Operations' },
                       { href: '#insights', label: 'Insights' },
                       { href: '#ventures', label: 'Ventures' },
                       { href: '#writing', label: 'Writing' },
@@ -669,6 +848,7 @@ const App = () => {
               <div className="flex flex-col gap-2">
                 <span className="text-zinc-500 mb-2 text-xs font-medium uppercase tracking-wider">Navigation</span>
                 <a href="#about" onClick={() => setView('home')} className="hover:text-white transition-colors py-2 min-h-[44px] flex items-center text-xs">Philosophy</a>
+                <a href="#operations" onClick={() => setView('home')} className="hover:text-white transition-colors py-2 min-h-[44px] flex items-center text-xs">Operations</a>
                 <a href="#insights" onClick={() => setView('home')} className="hover:text-white transition-colors py-2 min-h-[44px] flex items-center text-xs">Insights</a>
                 <a href="#ventures" onClick={() => setView('home')} className="hover:text-white transition-colors py-2 min-h-[44px] flex items-center text-xs">Ventures</a>
                 <a href="#writing" onClick={() => setView('home')} className="hover:text-white transition-colors py-2 min-h-[44px] flex items-center text-xs">Writing</a>
