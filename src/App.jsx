@@ -280,7 +280,7 @@ const InsightsCarousel = () => {
       <div
         ref={scrollRef}
         onScroll={handleScroll}
-        className="flex gap-6 md:gap-10 overflow-x-auto snap-x snap-mandatory px-6 md:px-20 no-scrollbar pb-6 md:pb-10"
+        className="flex gap-6 md:gap-10 overflow-x-auto snap-x snap-mandatory px-5 sm:px-8 md:px-20 no-scrollbar pb-6 md:pb-10"
       >
         {items.map((item) => (
           <div key={item.id} className="min-w-[85vw] md:min-w-[500px] snap-start group">
