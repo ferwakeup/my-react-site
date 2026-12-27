@@ -111,6 +111,145 @@ const XLogo = ({ size = 20, className = "" }) => (
   </svg>
 );
 
+// --- THREADS BACKGROUND (convergence visualization) ---
+const ThreadsBackground = ({ className = "" }) => {
+  const canvasRef = useRef(null);
+  const rafRef = useRef(0);
+  const startRef = useRef(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let seed = 42;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+    // Input threads (chaotic, many)
+    const inputThreads = [];
+    for (let i = 0; i < 40; i++) {
+      inputThreads.push({
+        y: rnd(),
+        r1: rnd(), r2: rnd(), r3: rnd(),
+        speed: 0.4 + rnd() * 0.6,
+        opacity: 0.15 + rnd() * 0.2
+      });
+    }
+
+    // Output threads (ordered, fewer)
+    const outputThreads = [];
+    for (let i = 0; i < 8; i++) {
+      outputThreads.push({
+        y: 0.25 + (i / 7) * 0.5,
+        r1: rnd(), r2: rnd(),
+        speed: 0.2 + rnd() * 0.2,
+        opacity: 0.3 + rnd() * 0.15
+      });
+    }
+
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    window.addEventListener('resize', resize);
+
+    const easeInOut = (t) => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+    const draw = (time) => {
+      if (!startRef.current) startRef.current = time;
+      const t = (time - startRef.current) * 0.001;
+
+      const W = canvas.width / (devicePixelRatio || 1);
+      const H = canvas.height / (devicePixelRatio || 1);
+      const focalX = W * 0.42;
+      const focalY = H * 0.5;
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.lineCap = 'round';
+
+      // Draw input threads (left side, chaotic → converging to focal point)
+      inputThreads.forEach(thread => {
+        ctx.beginPath();
+        ctx.strokeStyle = `rgba(175, 127, 57, ${thread.opacity})`;
+        ctx.lineWidth = 1;
+
+        for (let x = 0; x <= focalX; x += 3) {
+          const progress = x / focalX;
+          const convergence = easeInOut(progress);
+
+          const chaos = (1 - convergence) * (
+            0.25 * Math.sin(progress * (5 + thread.r1 * 4) + thread.r2 * 6.28 + t * thread.speed) +
+            0.15 * Math.sin(progress * (10 + thread.r3 * 6) + thread.r1 * 6.28 - t * thread.speed * 1.3) +
+            0.08 * Math.sin(progress * 20 + t * 0.8)
+          );
+
+          const baseY = thread.y * H;
+          const targetY = focalY;
+          const y = baseY + (targetY - baseY) * convergence + chaos * H;
+
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      });
+
+      // Draw focal point glow
+      const gradient = ctx.createRadialGradient(focalX, focalY, 0, focalX, focalY, 60);
+      gradient.addColorStop(0, 'rgba(175, 127, 57, 0.4)');
+      gradient.addColorStop(0.5, 'rgba(175, 127, 57, 0.15)');
+      gradient.addColorStop(1, 'rgba(175, 127, 57, 0)');
+      ctx.fillStyle = gradient;
+      ctx.beginPath();
+      ctx.arc(focalX, focalY, 60, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Draw output threads (right side, ordered lines emerging from focal point)
+      outputThreads.forEach(thread => {
+        ctx.beginPath();
+        ctx.strokeStyle = `rgba(175, 127, 57, ${thread.opacity})`;
+        ctx.lineWidth = 1.5;
+
+        for (let x = focalX; x <= W; x += 3) {
+          const progress = (x - focalX) / (W - focalX);
+          const emergence = easeInOut(Math.min(1, progress * 1.5));
+
+          const baseY = focalY;
+          const targetY = thread.y * H;
+          const wave = 0.02 * Math.sin(progress * 8 + thread.r1 * 6.28 + t * thread.speed) * emergence;
+          const y = baseY + (targetY - baseY) * emergence + wave * H;
+
+          if (x === focalX) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      });
+
+      rafRef.current = requestAnimationFrame(draw);
+    };
+
+    rafRef.current = requestAnimationFrame(draw);
+
+    return () => {
+      cancelAnimationFrame(rafRef.current);
+      window.removeEventListener('resize', resize);
+    };
+  }, []);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      className={`absolute inset-0 w-full h-full pointer-events-none ${className}`}
+      aria-hidden="true"
+    />
+  );
+};
+
 // --- THREADS INTRO ANIMATION ---
 const INTRO_STORAGE_KEY = 'fm_intro_seen';
 const END = 5850;
@@ -452,12 +591,12 @@ const InsightsCarousel = () => {
     <section id="insights" className="py-16 sm:py-24 md:py-32 border-t border-zinc-900 bg-[#0a0a0a]">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 md:px-20 mb-8 sm:mb-12 flex justify-between items-end">
         <div>
-          <div className="flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4"><span className="text-[10px] sm:text-xs font-mono text-zinc-500 uppercase tracking-widest">Track Record & Press</span><div className="h-px w-8 sm:w-10 bg-zinc-800"></div></div>
-          <h2 className="text-2xl sm:text-4xl md:text-5xl font-light text-white tracking-tight">Milestones in Motion</h2>
+          <div className="flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4"><span className="text-[10px] sm:text-xs font-mono text-[#AF7F39] uppercase tracking-widest">Track Record & Press</span><div className="h-px w-8 sm:w-10 bg-[#AF7F39]/30"></div></div>
+          <h2 className="text-2xl sm:text-4xl md:text-5xl font-light text-white tracking-tight">Milestones <span className="text-[#AF7F39]">in Motion</span></h2>
         </div>
         <div className="hidden md:flex gap-4">
-          <button onClick={() => scroll('left')} className="p-4 rounded-full border border-zinc-800 hover:border-white text-zinc-500 hover:text-white transition-all" aria-label="Scroll Left"><ChevronLeft size={24} /></button>
-          <button onClick={() => scroll('right')} className="p-4 rounded-full border border-zinc-800 hover:border-white text-zinc-500 hover:text-white transition-all" aria-label="Scroll Right"><ChevronRight size={24} /></button>
+          <button onClick={() => scroll('left')} className="p-4 rounded-full border border-zinc-800 hover:border-[#AF7F39] text-zinc-500 hover:text-[#AF7F39] transition-all" aria-label="Scroll Left"><ChevronLeft size={24} /></button>
+          <button onClick={() => scroll('right')} className="p-4 rounded-full border border-zinc-800 hover:border-[#AF7F39] text-zinc-500 hover:text-[#AF7F39] transition-all" aria-label="Scroll Right"><ChevronRight size={24} /></button>
         </div>
       </div>
       
@@ -468,14 +607,14 @@ const InsightsCarousel = () => {
       >
         {items.map((item) => (
           <div key={item.id} className="min-w-[85vw] md:min-w-[500px] snap-start group">
-            <div className="aspect-[16/10] rounded-2xl md:rounded-3xl overflow-hidden bg-zinc-900 mb-6 md:mb-8 relative border border-zinc-800">
+            <div className="aspect-[16/10] rounded-2xl md:rounded-3xl overflow-hidden bg-zinc-900 mb-6 md:mb-8 relative border border-zinc-800 group-hover:border-[#AF7F39]/40 transition-all duration-500">
               <img
                 src={item.img}
                 alt={item.title}
-                className="w-full h-full object-cover grayscale opacity-40 group-hover:opacity-70 transition-all duration-700"
+                className="w-full h-full object-cover grayscale opacity-40 group-hover:opacity-70 group-hover:grayscale-0 transition-all duration-700"
                 onError={(e) => { e.target.src = 'https://images.unsplash.com/photo-1557804506-669a67965ba0?q=80&w=800'; }}
               />
-              <div className="absolute top-4 right-4 md:top-6 md:right-6 p-3 md:p-4 rounded-full bg-white/10 backdrop-blur-md border border-white/10 text-white opacity-0 group-hover:opacity-100 transition-all">
+              <div className="absolute top-4 right-4 md:top-6 md:right-6 p-3 md:p-4 rounded-full bg-[#AF7F39]/20 backdrop-blur-md border border-[#AF7F39]/30 text-[#AF7F39] opacity-0 group-hover:opacity-100 transition-all">
                 {item.link?.startsWith('http') ? (
                   <a href={item.link} target="_blank" rel="noreferrer" className="flex items-center justify-center">
                     <Play size={20} fill="currentColor" />
@@ -484,7 +623,7 @@ const InsightsCarousel = () => {
                   <Play size={20} fill="currentColor" />
                 )}
               </div>
-              <div className="absolute bottom-4 left-4 md:bottom-6 md:left-6"><span className="text-[10px] md:text-xs font-mono uppercase tracking-widest text-white/70 bg-black/40 backdrop-blur px-3 py-1.5 md:px-4 md:py-2 rounded-full border border-white/10">{item.cat}</span></div>
+              <div className="absolute bottom-4 left-4 md:bottom-6 md:left-6"><span className="text-[10px] md:text-xs font-mono uppercase tracking-widest text-[#AF7F39] bg-black/60 backdrop-blur px-3 py-1.5 md:px-4 md:py-2 rounded-full border border-[#AF7F39]/30">{item.cat}</span></div>
             </div>
             <h3 className="text-xl md:text-3xl text-white font-light mb-3 md:mb-4">{item.title}</h3>
             <p className="text-sm md:text-base text-zinc-400 font-light mb-4 md:mb-6 leading-relaxed">{item.desc}</p>
@@ -492,7 +631,7 @@ const InsightsCarousel = () => {
               href={item.link}
               target={item.link?.startsWith('http') ? "_blank" : undefined}
               rel={item.link?.startsWith('http') ? "noreferrer" : undefined}
-              className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-zinc-400 hover:text-white transition-colors py-2 border-b border-transparent hover:border-zinc-500 w-fit"
+              className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-[#AF7F39] hover:text-white transition-colors py-2 border-b border-[#AF7F39]/30 hover:border-white w-fit"
             >
               View Detail <ArrowUpRight size={14} />
             </a>
@@ -512,7 +651,7 @@ const InsightsCarousel = () => {
                 scrollRef.current.scrollTo({ left: i * itemWidth, behavior: 'smooth' });
               }
             }}
-            className={`w-2 h-2 rounded-full transition-all ${activeIndex === i ? 'bg-white w-6' : 'bg-zinc-700'}`}
+            className={`w-2 h-2 rounded-full transition-all ${activeIndex === i ? 'bg-[#AF7F39] w-6' : 'bg-zinc-700'}`}
             aria-label={`Go to slide ${i + 1}`}
           />
         ))}
@@ -736,15 +875,16 @@ const App = () => {
             {/* --- HOW I OPERATE --- */}
             <motion.section
               id="operations"
-              className="py-16 sm:py-20 md:py-24 px-5 sm:px-6 md:px-12 max-w-7xl mx-auto border-t border-zinc-900"
+              className="relative py-16 sm:py-20 md:py-24 px-5 sm:px-6 md:px-12 max-w-7xl mx-auto border-t border-zinc-900 overflow-hidden"
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true, margin: "-100px" }}
               variants={fadeInUp}
             >
-              <div className="mb-8 sm:mb-12"><div className="flex items-center gap-4 sm:gap-6 mb-2"><span className="text-xs font-mono text-zinc-500">02</span><div className="h-px w-8 sm:w-12 bg-zinc-800"></div></div><h2 className="text-2xl sm:text-3xl md:text-4xl font-light text-white tracking-tight">How I Operate</h2></div>
+              <ThreadsBackground />
+              <div className="relative z-10 mb-8 sm:mb-12"><div className="flex items-center gap-4 sm:gap-6 mb-2"><span className="text-xs font-mono text-zinc-500">02</span><div className="h-px w-8 sm:w-12 bg-zinc-800"></div></div><h2 className="text-2xl sm:text-3xl md:text-4xl font-light text-white tracking-tight">How I Operate</h2></div>
               <motion.div
-                className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16"
+                className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16"
                 variants={staggerContainer}
                 initial="hidden"
                 whileInView="visible"
@@ -755,7 +895,7 @@ const App = () => {
                   <p className="text-base sm:text-lg text-zinc-400 font-light leading-relaxed">I architect the system: a supervisor agent orchestrating specialists. I write each agent's brief, wire in its tools and data sources, set the permissions and guardrails that make it trustworthy, define verification steps, and operate the whole thing on a cadence. The same management discipline I apply to human teams (decompose the goal, specify the brief, verify the output) applied to systems that run continuously.</p>
                 </motion.div>
                 <motion.div className="space-y-6" variants={staggerItem}>
-                  <div className="p-6 md:p-8 bg-zinc-900/40 border border-zinc-800 rounded-2xl space-y-4">
+                  <div className="p-6 md:p-8 bg-zinc-900/70 backdrop-blur-sm border border-zinc-800 rounded-2xl space-y-4">
                     <div className="flex items-center gap-3">
                       <div className="p-2 bg-zinc-800 rounded-lg"><Cog className="text-zinc-400" size={18} /></div>
                       <span className="text-sm font-mono text-zinc-500 uppercase tracking-widest">Running today</span>
