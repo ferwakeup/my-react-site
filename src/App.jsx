@@ -16,6 +16,7 @@ import {
   X
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import MoveTheRing from './MoveTheRing';
 
 // --- ANIMATION VARIANTS ---
 const fadeInUp = {
@@ -600,13 +601,18 @@ const InsightsCarousel = () => {
         </div>
       </div>
       
-      <div
-        ref={scrollRef}
-        onScroll={handleScroll}
-        className="flex gap-6 md:gap-10 overflow-x-auto snap-x snap-mandatory px-5 sm:px-8 md:px-20 no-scrollbar pb-6 md:pb-10"
-      >
-        {items.map((item) => (
-          <div key={item.id} className="min-w-[85vw] md:min-w-[500px] snap-start group">
+      <div className="relative">
+        {/* Scroll hint gradient on right */}
+        <div className="absolute right-0 top-0 bottom-6 md:bottom-10 w-20 md:w-32 bg-gradient-to-l from-[#0a0a0a] to-transparent z-10 pointer-events-none" />
+
+        <div
+          ref={scrollRef}
+          onScroll={handleScroll}
+          className="flex gap-6 md:gap-10 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-6 md:pb-10"
+          style={{ scrollPaddingLeft: '5vw' }}
+        >
+          {items.map((item, index) => (
+          <div key={item.id} className={`min-w-[85vw] md:min-w-[500px] snap-start group ${index === 0 ? 'ml-5 sm:ml-8 md:ml-20' : ''}`}>
             <div className="aspect-[16/10] rounded-2xl md:rounded-3xl overflow-hidden bg-zinc-900 mb-6 md:mb-8 relative border border-zinc-800 group-hover:border-[#AF7F39]/40 transition-all duration-500">
               <img
                 src={item.img}
@@ -637,7 +643,8 @@ const InsightsCarousel = () => {
             </a>
           </div>
         ))}
-        <div className="min-w-[10vw] h-1" />
+        <div className="min-w-[5vw] md:min-w-[80px] flex-shrink-0" />
+        </div>
       </div>
 
       {/* Pagination dots - mobile only */}
@@ -875,37 +882,49 @@ const App = () => {
             {/* --- HOW I OPERATE --- */}
             <motion.section
               id="operations"
-              className="relative py-16 sm:py-20 md:py-24 px-5 sm:px-6 md:px-12 max-w-7xl mx-auto border-t border-zinc-900 overflow-hidden"
+              className="relative py-16 sm:py-20 md:py-24 border-t border-zinc-900 overflow-hidden"
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true, margin: "-100px" }}
               variants={fadeInUp}
             >
-              <ThreadsBackground />
-              <div className="relative z-10 mb-8 sm:mb-12"><div className="flex items-center gap-4 sm:gap-6 mb-2"><span className="text-xs font-mono text-zinc-500">02</span><div className="h-px w-8 sm:w-12 bg-zinc-800"></div></div><h2 className="text-2xl sm:text-3xl md:text-4xl font-light text-white tracking-tight">How I Operate</h2></div>
-              <motion.div
-                className="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16"
-                variants={staggerContainer}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true, margin: "-50px" }}
-              >
-                <motion.div className="space-y-6" variants={staggerItem}>
-                  <p className="text-base sm:text-lg text-zinc-300 font-light leading-relaxed">I design and run swarms of agents as working systems, not experiments. I can stand one up for almost any problem. The tools will keep changing; the method is what transfers.</p>
-                  <p className="text-base sm:text-lg text-zinc-400 font-light leading-relaxed">I architect the system: a supervisor agent orchestrating specialists. I write each agent's brief, wire in its tools and data sources, set the permissions and guardrails that make it trustworthy, define verification steps, and operate the whole thing on a cadence. The same management discipline I apply to human teams (decompose the goal, specify the brief, verify the output) applied to systems that run continuously.</p>
-                </motion.div>
-                <motion.div className="space-y-6" variants={staggerItem}>
-                  <div className="p-6 md:p-8 bg-zinc-900/70 backdrop-blur-sm border border-zinc-800 rounded-2xl space-y-4">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-zinc-800 rounded-lg"><Cog className="text-zinc-400" size={18} /></div>
-                      <span className="text-sm font-mono text-zinc-500 uppercase tracking-widest">Running today</span>
+              {/* Heading - constrained width */}
+              <div className="max-w-7xl mx-auto px-5 sm:px-6 md:px-12 mb-6">
+                <div className="flex items-center gap-4 sm:gap-6 mb-2"><span className="text-xs font-mono text-zinc-500">02</span><div className="h-px w-8 sm:w-12 bg-zinc-800"></div></div>
+                <h2 className="text-2xl sm:text-3xl md:text-4xl font-light text-white tracking-tight">How I Operate</h2>
+              </div>
+
+              {/* MoveTheRing - full width */}
+              <div className="pb-8">
+                <MoveTheRing />
+              </div>
+
+              {/* Text columns - constrained width */}
+              <div className="max-w-7xl mx-auto px-5 sm:px-6 md:px-12">
+                <motion.div
+                  className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16"
+                  variants={staggerContainer}
+                  initial="hidden"
+                  whileInView="visible"
+                  viewport={{ once: true, margin: "-50px" }}
+                >
+                  <motion.div className="space-y-6" variants={staggerItem}>
+                    <p className="text-base sm:text-lg text-zinc-300 font-light leading-relaxed">I design and run swarms of agents as working systems, not experiments. I can stand one up for almost any problem. The tools will keep changing; the method is what transfers.</p>
+                    <p className="text-base sm:text-lg text-zinc-400 font-light leading-relaxed">I architect the system: a supervisor agent orchestrating specialists. I write each agent's brief, wire in its tools and data sources, set the permissions and guardrails that make it trustworthy, define verification steps, and operate the whole thing on a cadence. The same management discipline I apply to human teams (decompose the goal, specify the brief, verify the output) applied to systems that run continuously.</p>
+                  </motion.div>
+                  <motion.div className="space-y-6" variants={staggerItem}>
+                    <div className="p-6 md:p-8 bg-zinc-900/70 backdrop-blur-sm border border-zinc-800 rounded-2xl space-y-4">
+                      <div className="flex items-center gap-3">
+                        <div className="p-2 bg-zinc-800 rounded-lg"><Cog className="text-zinc-400" size={18} /></div>
+                        <span className="text-sm font-mono text-zinc-500 uppercase tracking-widest">Running today</span>
+                      </div>
+                      <p className="text-sm sm:text-[15px] text-zinc-400 font-light leading-relaxed">A production system I operate daily: a supervisor agent orchestrating specialists, with scheduled standups and continuous task execution. Voice-controlled, always on.</p>
+                      <p className="text-sm sm:text-[15px] text-zinc-500 font-light leading-relaxed">The same capability applied at venture scale: see <a href="#ventures" className="text-zinc-300 underline underline-offset-4 decoration-zinc-700 hover:decoration-zinc-400 transition-colors">Creative Dock</a> below.</p>
                     </div>
-                    <p className="text-sm sm:text-[15px] text-zinc-400 font-light leading-relaxed">A production system I operate daily: a supervisor agent orchestrating specialists, with scheduled standups and continuous task execution. Voice-controlled, always on.</p>
-                    <p className="text-sm sm:text-[15px] text-zinc-500 font-light leading-relaxed">The same capability applied at venture scale: see <a href="#ventures" className="text-zinc-300 underline underline-offset-4 decoration-zinc-700 hover:decoration-zinc-400 transition-colors">Creative Dock</a> below.</p>
-                  </div>
-                  <p className="text-sm text-zinc-500 font-light leading-relaxed">I write up the method in <a href="https://theinvariance.com" target="_blank" rel="noreferrer" className="text-zinc-300 underline underline-offset-4 decoration-zinc-700 hover:decoration-zinc-400 transition-colors">The Invariance</a>.</p>
+                    <p className="text-sm text-zinc-500 font-light leading-relaxed">I write up the method in <a href="https://theinvariance.com" target="_blank" rel="noreferrer" className="text-zinc-300 underline underline-offset-4 decoration-zinc-700 hover:decoration-zinc-400 transition-colors">The Invariance</a>.</p>
+                  </motion.div>
                 </motion.div>
-              </motion.div>
+              </div>
             </motion.section>
 
             {/* --- TRACK RECORD --- */}
