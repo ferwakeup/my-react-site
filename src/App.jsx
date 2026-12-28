@@ -1127,7 +1127,7 @@ const App = () => {
               <a href="#writing" onClick={(e) => { if(view !== 'home') { e.preventDefault(); setView('home'); } }} className="hover:text-white transition-colors py-2">Writing</a>
               <a href="#contact" onClick={(e) => { if(view !== 'home') { e.preventDefault(); setView('home'); } }} className="hover:text-white transition-colors py-2">Contact</a>
             </div>
-            <div className="flex items-center gap-4 pointer-events-auto">
+            <div className="flex items-center gap-4 pointer-events-auto ml-8 md:ml-12">
               <a
                 href="#contact"
                 className="hidden sm:block text-sm md:text-[10px] font-mono uppercase tracking-widest border-b border-zinc-800 pb-1 hover:border-white transition-all text-white px-4 py-3 md:p-0"
