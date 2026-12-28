@@ -1208,6 +1208,7 @@ const App = () => {
               <div className="flex flex-col gap-1">
                 <p className="text-zinc-300 text-xs">© 2025 Fernando Martín.</p>
                 <p className="normal-case font-sans opacity-60 text-xs">Madrid • Munich • International</p>
+                <p className="normal-case font-sans text-zinc-600 text-[10px] mt-2">Built by FM. and agents who never ask for coffee breaks.</p>
               </div>
               <div className="flex gap-4">
                 <button onClick={() => setView('privacy')} className="hover:text-white transition-colors underline underline-offset-4 decoration-zinc-800 py-3 min-h-[44px] text-xs">Privacy Policy</button>
